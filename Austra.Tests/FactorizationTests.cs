@@ -15,7 +15,7 @@ public class FactorizationTests
         Matrix sm = m.MultiplyTranspose(m);
         EVD evd = sm.SymEVD();
         Matrix VΛV = evd.Vectors * evd.D * evd.Vectors.Transpose();
-        Assert.That((sm - VΛV).AMax, Is.LessThan(1E-12));
+        Assert.That((sm - VΛV).AMax(), Is.LessThan(1E-12));
     }
 
     /// <summary>
