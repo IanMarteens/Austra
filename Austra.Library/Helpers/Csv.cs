@@ -1,6 +1,4 @@
-﻿using System;
-using System.IO;
-using System.IO.Enumeration;
+﻿using System.IO;
 
 namespace Austra.Library;
 
@@ -8,7 +6,9 @@ namespace Austra.Library;
 public class Csv
 {
     /// <summary>Full path to the CSV file.</summary>
-    private readonly string filename;
+    private readonly string? filename;
+    /// <summary>Alternative stream reader when filename is not provided.</summary>
+    private readonly StreamReader? reader;
     /// <summary>Format provider used for parsing numeric and date values.</summary>
     private IFormatProvider formatProvider = CultureInfo.CurrentCulture;
     /// <summary>
@@ -71,6 +71,10 @@ public class Csv
             return false;
         }
     }
+
+    /// <summary>Creates a new CSV reader for the specified stream reader.</summary>
+    /// <param name="reader">The stream reader to use.</param>
+    public Csv(StreamReader? reader) => this.reader = reader;
 
     /// <summary>
     /// Mark this CSV file as having a header line. The first line will be ignored when reading.
@@ -145,8 +149,8 @@ public class Csv
     /// <returns>The first line of the file, which is commonly the headers line.</returns>
     public string First()
     {
-        using StreamReader reader = new(filename);
-        return reader.ReadLine() ?? string.Empty;
+        using StreamReader? reader = filename is not null ? new(filename) : this.reader;
+        return reader?.ReadLine() ?? string.Empty;
     }
 
     /// <summary>Gets the start and end indices of the value in the specified column.</summary>
@@ -198,6 +202,23 @@ public class Csv
         }
     }
 
+    /// <summary>
+    /// Retrieves line either from the file or from the provided reader, depending on which one is available.
+    /// </summary>
+    /// <returns>A sequence of strings.</returns>
+    public IEnumerable<string> GetStrings()
+    {
+        using StreamReader? reader = filename is not null ? new(filename) : this.reader;
+        if (reader is null)
+            yield break;
+
+        string? line;
+        while ((line = reader.ReadLine()) is not null)
+        {
+            yield return line;
+        }
+    }
+
     /// <summary>Reads all lines from the configured CSV file.</summary>
     /// <typeparam name="T">The type to convert the column values to.</typeparam>
     /// <param name="columnName">The name of a numeric column to return.</param>
@@ -209,7 +230,7 @@ public class Csv
         // Assume that we have a header.
         bool headerRead = false;
         int selectedIndex = -1;
-        foreach (string s in File.ReadLines(filename))
+        foreach (string s in GetStrings())
         {
             if (!headerRead)
             {
@@ -248,7 +269,7 @@ public class Csv
         bool headerRead = !hasHeader;
         if (columnIndex < 0)
             yield break;
-        foreach (string s in File.ReadLines(filename))
+        foreach (string s in GetStrings())
         {
             if (!headerRead)
             {
@@ -283,7 +304,7 @@ public class Csv
         bool headerRead = !hasHeader;
         List<double> result = [];
         int columns = -1;
-        foreach (string s in File.ReadLines(filename))
+        foreach (string s in GetStrings())
         {
             if (!headerRead)
             {
@@ -343,7 +364,7 @@ public class Csv
         int[]? map = null;
         double[] buffer = new double[columnIndexes.Length];
         int columns = -1;
-        foreach (string s in File.ReadLines(filename))
+        foreach (string s in GetStrings())
         {
             if (!headerRead)
             {
@@ -464,7 +485,7 @@ public class Csv
         bool headerRead = !hasHeader;
         int columns = -1;
         List<Point<Date>> result = [];
-        foreach (string s in File.ReadLines(filename))
+        foreach (string s in GetStrings())
         {
             if (!headerRead)
             {
@@ -497,7 +518,7 @@ public class Csv
         bool headerRead = false;
         int columns = -1, dateIndex = -1, valueIndex = -1;
         List<Point<Date>> result = [];
-        foreach (string s in File.ReadLines(filename))
+        foreach (string s in GetStrings())
         {
             if (!headerRead)
             {
@@ -529,7 +550,7 @@ public class Csv
     /// <inheritdoc/>
     public override string ToString()
     {
-        string result = filename;
+        string result = filename ?? "Stream";
         if (hasHeader)
             result += ", with headers";
         result += $", separator: '{separator}'";

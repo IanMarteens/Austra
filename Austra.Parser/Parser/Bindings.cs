@@ -76,6 +76,7 @@ internal sealed class Bindings
             ["string"] = typeof(string),
             ["csv"] = typeof(Csv),
             ["calendar"] = typeof(Clndr),
+            ["rem"] = typeof(Remote),
         }.ToFrozenDictionary();
 
     /// <summary>Code completion descriptors for root classes.</summary>
@@ -92,6 +93,7 @@ internal sealed class Bindings
         new("math::", "Allows access to mathematical functions"),
         new("matrix::", "Allows access to matrix constructors"),
         new("model::", "Allows access to model constructors"),
+        new("rem::", "Allows access to remote services"),
         new("seq::", "Allows access to sequence constructors"),
         new("series::", "Allows access to series constructors"),
         new("spline::", "Allows access to spline constructors"),
@@ -200,6 +202,9 @@ internal sealed class Bindings
                 new("simplex(", "Creates a model for a Linear Programming problem"),
                 new("simplexMin(", "Creates a model for a Linear Programming problem minimizing its objective function"),
                 new("plot(", "Plots vectors, series, sequences, and lambda functions"),
+            ],
+            ["rem"] = [
+                new("prices", "Retrieves historical prices from a remote service"),
             ],
             ["seq"] = [
                 new("ar(", "Creates an autoregressive (AR) sequence"),
@@ -1003,6 +1008,11 @@ internal sealed class Bindings
                     typeof(DVector), typeof(Matrix), typeof(DVector), typeof(int)),
                 typeof(SimplexModel).MD(nameof(SimplexModel.Minimize),
                     typeof(DVector), typeof(Matrix), typeof(DVector))),
+            ["rem.prices"] = new(
+                typeof(Remote).MD(nameof(Remote.GetPrices),
+                    typeof(string), typeof(string), typeof(Date)),
+                typeof(Remote).MD(nameof(Remote.GetPrices),
+                    typeof(string), typeof(string), typeof(Date), typeof(Date))),
             ["seq.ar"] = new(
                 typeof(DSequence).MD(nameof(DSequence.AR),
                     typeof(int), typeof(double), typeof(DVector))),

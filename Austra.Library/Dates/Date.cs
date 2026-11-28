@@ -393,7 +393,7 @@ public readonly struct Date :
     /// <param name="format">A standard or custom date format.</param>
     /// <param name="formatProvider">Culture-specific formatting information.</param>
     /// <returns>The short date representation of this date.</returns>
-    public string ToString(string? format, IFormatProvider? formatProvider) =>
+    public string ToString(string? format, IFormatProvider? formatProvider = null) =>
         ((DateTime)this).ToString(format, formatProvider);
 
     /// <summary>Returns the number of days in the month given by a year and month.</summary>
